@@ -94,6 +94,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         lerPc();
+        if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[] { android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE }, 7);
         relatarErros();
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(new Intent(this, Carro.class));
         else startService(new Intent(this, Carro.class));
@@ -167,7 +170,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void arquivos(boolean ligar) {
-            if (!ligar) { Arquivos.desligar(); return; }
+            Arquivos.tela(ligar);
+            if (!ligar) return;
             if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 requestPermissions(new String[] { android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
                         android.Manifest.permission.READ_EXTERNAL_STORAGE }, 7);
@@ -196,10 +200,21 @@ public class MainActivity extends Activity {
         public String estadoCelular() { return Celular.estado(); }
 
         @JavascriptInterface
-        public void parear(boolean ligado, String codigo, String endereco) { Celular.configurar(ligado, codigo, endereco); }
+        public void parear(boolean ligado) { Celular.configurar(ligado); }
 
         @JavascriptInterface
         public void responder(String id, String texto) { Celular.responder(id, texto); }
+
+        @JavascriptInterface
+        public boolean ditar() {          // ditado do Google, na própria central
+            try {
+                startActivityForResult(new Intent("android.speech.action.RECOGNIZE_SPEECH")
+                        .putExtra("android.speech.extra.LANGUAGE_MODEL", "free_form")
+                        .putExtra("android.speech.extra.LANGUAGE", "pt-BR")
+                        .putExtra("android.speech.extra.PROMPT", "Para onde?"), 77);
+                return true;
+            } catch (Exception semDitado) { return false; }
+        }
 
         @JavascriptInterface
         public boolean temPc() { return pc != null; }
@@ -619,6 +634,14 @@ public class MainActivity extends Activity {
     }
 
     // é a tela inicial: "voltar" não fecha
+    @Override
+    protected void onActivityResult(int pedido, int resultado, Intent i) {
+        if (pedido != 77 || resultado != RESULT_OK || i == null) return;
+        java.util.ArrayList<String> ditos = i.getStringArrayListExtra("android.speech.extra.RESULTS");
+        if (ditos != null && !ditos.isEmpty())
+            web.evaluateJavascript("window.ditado && ditado(" + JSONObject.quote(ditos.get(0)) + ")", null);
+    }
+
     @Override
     public void onBackPressed() { web.evaluateJavascript("window.app && app.ir('inicio')", null); }
 

@@ -102,10 +102,11 @@
 
     <section id="s-nav" class="secao">
       <div id="n-mapa"></div>
-      <form id="n-busca" autocomplete="off"><input id="n-destino" type="search" placeholder="Para onde?"><button type="submit">Buscar</button></form>
-      <div id="n-lista" hidden></div>
+      <div id="n-lado"><form id="n-busca" autocomplete="off"><input id="n-destino" type="search" placeholder="Para onde?"><button type="submit">Buscar</button></form><div id="n-cats"></div><div id="n-painel"></div></div>
+      <div id="n-fala" hidden></div>
+      <div id="n-vel" hidden><div class="limite" hidden></div><b>0</b><small>km/h</small></div>
+      <button id="n-mic" type="button" aria-label="Falar destino"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <div id="n-manobra" hidden><span></span><div><b></b><small></small></div></div>
-      <div id="n-ficha" hidden><div><b></b><small></small></div><button id="n-parar" type="button">Encerrar</button></div>
       <button id="n-centro" type="button" hidden>Recentralizar</button>
       <p id="n-aviso"></p>
       <div id="n-espelho" hidden>

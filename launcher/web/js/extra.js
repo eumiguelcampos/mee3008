@@ -51,43 +51,37 @@
     else { nativo.arquivos(true); pintarArquivos(); }
   });
 
-  function pintarMensagens(forcar) {
+  function pintarMensagens() {
     const m = ler('estadoCelular');
     const novas = (m.mensagens || []).filter(x => !x.estado).length;
-    icone.hidden = !m.ligado;
+    const conectado = /^conectado/.test(m.situacao || '');
+    icone.hidden = !conectado;
     icone.querySelector('i').textContent = novas || '';
-    if (!ativa(msg) || (!forcar && msg.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) return;
+    if (!ativa(msg)) return;
     const lista = (m.mensagens || []).slice().reverse().map(x => {
       const botoes = x.responde === false ? '' : rapidas.map((r, i) => `<button data-id="${esc(x.id)}" data-rapida="${i}">${r}</button>`).join('');
       return `<li><b>${esc(x.remetente || x.conversa)}</b><small>${esc(x.app)} · ${new Date(x.recebida).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small>` +
         `<p>${esc(x.texto)}</p>${x.estado ? `<small>${esc(x.estado)}</small>` : `<div>${botoes}</div>`}</li>`;
     }).join('');
-    const par = `<form><input name="codigo" inputmode="numeric" maxlength="6" placeholder="Código do celular" value="${esc(m.codigo)}">
-      <input name="endereco" placeholder="Endereço (vazio = automático)" value="${esc(m.endereco)}">
-      <button>${m.ligado ? 'Reconectar' : 'Mostrar mensagens'}</button>${m.ligado ? '<button type="button" data-desligar>Desligar</button>' : ''}</form>`;
-    const html = `<div class="par"><h3>${esc(m.situacao)}</h3>${par}</div><ul>${m.ligado ? lista || '<li><small>Sem mensagens</small></li>' : ''}</ul>`;
+    const dica = conectado ? '' : '<p>Abra o app mee 3008 no celular. Pareie o celular por Bluetooth ou ligue a central no hotspot dele.</p>';
+    const html = `<div class="par"><img class="mee" src="fotos/mee.png" alt="mee"><img class="emblema" src="fotos/emblema-3008.png" alt="3008">` +
+      `<h3>${esc(m.situacao)}</h3>${dica}<button data-ligar="${m.ligado ? 0 : 1}">${m.ligado ? 'Desligar' : 'Ligar'}</button>` +
+      `<small>${esc(m.bluetooth)}</small></div><ul>${conectado ? lista || '<li><small>Sem mensagens</small></li>' : ''}</ul>`;
     if (html !== ultimoMsg) msg.innerHTML = ultimoMsg = html;
   }
-  msg.addEventListener('submit', e => {
-    e.preventDefault();
-    const f = e.target;
-    nativo.parear(true, f.codigo.value, f.endereco.value);
-    document.activeElement.blur();
-    pintarMensagens(true);
-  });
   msg.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.rapida) nativo.responder(b.dataset.id, rapidas[+b.dataset.rapida]);
-    else if (b.hasAttribute('data-desligar')) { const m = ler('estadoCelular'); nativo.parear(false, m.codigo || '', m.endereco || ''); }
+    else if (b.dataset.ligar) nativo.parear(b.dataset.ligar === '1');
     else return;
-    pintarMensagens(true);
+    pintarMensagens();
   });
 
   document.addEventListener('tela', e => {
     nativo.arquivos(e.detail === 'arq');        // a troca só fica ligada com a tela aberta
     if (e.detail === 'arq') { ultimoArq = ''; pintarArquivos(); }
-    if (e.detail === 'msg') { ultimoMsg = ''; pintarMensagens(true); }
+    if (e.detail === 'msg') { ultimoMsg = ''; pintarMensagens(); }
   });
-  setInterval(() => { if (ativa(arq)) pintarArquivos(); pintarMensagens(false); }, 1500);
+  setInterval(() => { if (ativa(arq)) pintarArquivos(); pintarMensagens(); }, 1500);
 })();

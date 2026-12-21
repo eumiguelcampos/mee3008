@@ -1,7 +1,7 @@
 /* Crédito nas telas internas, na abertura e em Sobre. A tela inicial fica limpa. */
 (function () {
   'use strict';
-  const CREDITO = 'Desenvolvido por mee Automation', VERSAO = '0.4.0';
+  const CREDITO = 'Desenvolvido por mee Automation', VERSAO = '0.6.0';
   const tela = document.getElementById('tela');
 
   const rodape = document.createElement('div');

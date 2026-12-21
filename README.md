@@ -19,6 +19,8 @@ Em outra central, mesmo parecida, algumas coisas podem não funcionar.
 | Tela inicial com o carro, faróis e portas | portas e faróis vistos no carro; o resto do visual testado em emulador |
 | Trip e consumo lidos da tela do computador de bordo | precisa da permissão de acessibilidade |
 | Música, navegação com mapa próprio, atalhos de apps | testado em emulador e navegador |
+| Navegação: favoritos, rotas alternativas, velocidade e limite da via | testado em emulador |
+| Aprender caminhos até lugares salvos, paradas pelo desvio, recálculo, ditado por voz | **ainda não testados** |
 | Troca de arquivos por Wi-Fi (abre no navegador do celular) | testado em emulador |
 | Mensagens do celular (com o app companion) | central testada com um celular simulado; companion não testado em celular |
 | Atualização automática por este repositório | ainda não testada em uso |

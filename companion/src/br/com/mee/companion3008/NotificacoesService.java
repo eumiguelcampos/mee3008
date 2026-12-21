@@ -3,14 +3,10 @@ package br.com.mee.companion3008;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.bluetooth.BluetoothProfile;
-import android.content.BroadcastReceiver;
+import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
@@ -31,34 +27,22 @@ public class NotificacoesService extends NotificationListenerService implements 
     private Mensagens mensagens;
     private volatile Ligacao ligacao;
     private volatile long desde;
-    private boolean noCarro;
 
-    private final BroadcastReceiver bluetooth = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) {
-            BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-            if (d == null || !d.getAddress().equals(carro())) return;
-            noCarro = BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction());
-            ajustar();
-        }
-    };
+    /** a central conectada (porta e senha para mandar arquivo), ou nulo */
+    static volatile JSONObject central;
 
-    /** chamado pela tela quando o usuário liga, desliga ou troca o carro */
+    /** chamado pela tela quando as permissões mudam */
     static void atualizar() {
         NotificacoesService s = ativo;
-        if (s != null) { s.parar(); s.procurarCarro(); s.ajustar(); }
+        if (s != null) { s.parar(); s.ajustar(); }
     }
 
     private SharedPreferences prefs() { return getSharedPreferences("companion", MODE_PRIVATE); }
-    private String carro() { return prefs().getString("carro", ""); }
 
     @Override public void onListenerConnected() {
         desfazer();
         ativo = this;
         mensagens = new Mensagens(this);
-        IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
-        f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
-        registerReceiver(bluetooth, f);
-        procurarCarro();
         ajustar();
     }
 
@@ -72,36 +56,12 @@ public class NotificacoesService extends NotificationListenerService implements 
     private void desfazer() {
         if (ativo != this) return;
         ativo = null;
-        unregisterReceiver(bluetooth);
         parar();
     }
 
-    /** o carro pode já estar conectado quando o serviço começa */
-    private void procurarCarro() {
-        noCarro = false;
-        final BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
-        if (bt == null || carro().isEmpty()) return;
-        BluetoothProfile.ServiceListener achar = new BluetoothProfile.ServiceListener() {
-            @Override public void onServiceConnected(int perfil, BluetoothProfile p) {
-                try {
-                    for (BluetoothDevice d : p.getConnectedDevices()) {
-                        if (d.getAddress().equals(carro())) { noCarro = true; ajustar(); }
-                    }
-                } catch (SecurityException semPermissao) { /* a tela pede a permissão */ }
-                bt.closeProfileProxy(perfil, p);
-            }
-            @Override public void onServiceDisconnected(int perfil) { }
-        };
-        bt.getProfileProxy(this, achar, BluetoothProfile.HEADSET);
-        bt.getProfileProxy(this, achar, BluetoothProfile.A2DP);
-    }
-
     private synchronized void ajustar() {
-        boolean escutar = ativo == this && prefs().getBoolean("ligado", false) && (carro().isEmpty() || noCarro);
-        if (!escutar) {
-            parar();
-        } else if (ligacao == null) {
-            ligacao = new Ligacao(prefs().getString("codigo", ""), this);
+        if (ativo == this && ligacao == null) {
+            ligacao = new Ligacao(prefs(), this);
             ligacao.iniciar();
         }
     }
@@ -109,16 +69,20 @@ public class NotificacoesService extends NotificationListenerService implements 
     private synchronized void parar() {
         if (ligacao != null) { ligacao.parar(); ligacao = null; }
         if (mensagens != null) mensagens.esquecer();
+        central = null;
         stopForeground(true);
     }
 
     // ---------- ligação ----------
-    @Override public void conectou() {
+    @Override public void conectou(JSONObject ola) {
         desde = System.currentTimeMillis();                 // o que chegou antes não é enviado
-        avisoFixo();
+        central = ola;
+        aviso("Conectado ao carro", true);
     }
 
-    @Override public void caiu() { stopForeground(true); }
+    @Override public void caiu() { central = null; stopForeground(true); }
+
+    @Override public void pediu(String nome) { aviso(nome + " quer se conectar. Toque para permitir.", false); }
 
     @Override public void recebeu(JSONObject o) {
         Ligacao l = ligacao;
@@ -144,24 +108,26 @@ public class NotificacoesService extends NotificationListenerService implements 
         } catch (Exception ignorado) { }
     }
 
-    /** aviso fixo enquanto há central: ajuda o Android a não encerrar o serviço */
-    private void avisoFixo() {
+    /** aviso fixo com o carro ligado; aviso comum quando ele pede permissão */
+    private void aviso(String texto, boolean fixo) {
         try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             Notification.Builder b;
             if (Build.VERSION.SDK_INT >= 26) {
-                getSystemService(NotificationManager.class).createNotificationChannel(
-                        new NotificationChannel(CANAL, "Carro conectado", NotificationManager.IMPORTANCE_LOW));
-                b = new Notification.Builder(this, CANAL);
+                String canal = fixo ? CANAL : CANAL + "-pedido";
+                nm.createNotificationChannel(new NotificationChannel(canal, fixo ? "Carro conectado" : "Pedido de conexão",
+                        fixo ? NotificationManager.IMPORTANCE_LOW : NotificationManager.IMPORTANCE_HIGH));
+                b = new Notification.Builder(this, canal);
             } else {
                 b = new Notification.Builder(this);
             }
-            Notification n = b.setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                    .setContentTitle("Enviando mensagens para o carro").setOngoing(true).build();
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(AVISO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-            } else {
-                startForeground(AVISO, n);
-            }
+            Notification n = b.setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setContentTitle("mee 3008")
+                    .setContentText(texto).setOngoing(fixo).setAutoCancel(!fixo)
+                    .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            if (!fixo) nm.notify(AVISO + 1, n);
+            else if (Build.VERSION.SDK_INT >= 29) startForeground(AVISO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+            else startForeground(AVISO, n);
         } catch (RuntimeException recusado) { /* Android 12+ pode negar em segundo plano: segue sem o aviso */ }
     }
 }

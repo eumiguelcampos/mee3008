@@ -8,8 +8,15 @@
     <!-- exigida pelo Android para abrir um servidor TCP na rede local; o app não acessa a internet -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <application android:label="mee 3008 mensagens" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true">
+    <application android:label="mee 3008" android:icon="@mipmap/icone" android:allowBackup="false" android:usesCleartextTraffic="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

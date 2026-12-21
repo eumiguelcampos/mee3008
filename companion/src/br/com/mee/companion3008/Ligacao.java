@@ -3,6 +3,7 @@ package br.com.mee.companion3008;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
+import android.content.SharedPreferences;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -14,6 +15,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -21,24 +24,28 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Transporte: uma linha JSON por evento, por Bluetooth (RFCOMM) ou TCP local. Não sabe nada de mensagens.
+ * Transporte: uma linha JSON por evento, por Bluetooth (RFCOMM) ou TCP local.
  *
- * central -> celular: {"tipo":"ola","versao":1,"codigo":"123456"}, depois o que a central pedir
- * celular -> central: {"tipo":"ola","versao":1}, {"tipo":"ping"} a cada 10 s e os eventos
- * A central responde {"tipo":"pong"} a cada ping; 30 s sem nada derruba a ligação.
+ * central -> celular: {"tipo":"ola","versao":2,"chave","nome","ip","porta","senha"}
+ * celular -> central: {"tipo":"aguarde"} até o usuário permitir; depois {"tipo":"ola","versao":2}
+ * Uma central nova só entra quando o usuário toca em Permitir; a chave dela fica guardada.
  */
 class Ligacao {
-    static final int VERSAO = 1, PORTA = 8377;
+    static final int VERSAO = 2, PORTA = 8377;
     static final UUID SERVICO = UUID.fromString("7b3f1c9a-3008-4d2e-9a51-6c2a5d0e3008");
-    private static final int LINHA_MAXIMA = 4096, PRAZO_OLA = 10, PING = 10, SILENCIO = 30000;
+    private static final int LINHA_MAXIMA = 4096, PING = 10, SILENCIO = 30000;
 
     interface Ouvinte {
-        void conectou();
+        void conectou(JSONObject central);
         void recebeu(JSONObject pedido);
         void caiu();
+        void pediu(String nome);
     }
 
-    private final String codigo;
+    /** central esperando o toque em Permitir */
+    static volatile String pendenteChave, pendenteNome;
+
+    private final SharedPreferences prefs;
     private final Ouvinte ouvinte;
     private final ExecutorService escrita = Executors.newSingleThreadExecutor();
     private final ScheduledExecutorService relogio = Executors.newSingleThreadScheduledExecutor();
@@ -47,15 +54,25 @@ class Ligacao {
     private volatile Closeable cliente;
     private volatile OutputStream saida;
     private volatile long ultimaLinha;
-    private volatile int erros;
     private volatile boolean parada;
 
-    Ligacao(String codigo, Ouvinte ouvinte) {
-        this.codigo = codigo;
+    Ligacao(SharedPreferences prefs, Ouvinte ouvinte) {
+        this.prefs = prefs;
         this.ouvinte = ouvinte;
     }
 
     boolean conectada() { return saida != null; }
+
+    static void permitir(SharedPreferences p, boolean sim) {
+        String chave = pendenteChave;
+        if (chave == null) return;
+        if (sim) {
+            Set<String> todas = new HashSet<>(p.getStringSet("centrais", new HashSet<String>()));
+            todas.add(chave);
+            p.edit().putStringSet("centrais", todas).apply();
+        }
+        pendenteChave = null;
+    }
 
     synchronized void iniciar() {
         abrirBluetooth();
@@ -70,6 +87,7 @@ class Ligacao {
 
     synchronized void parar() {
         parada = true;
+        pendenteChave = null;
         fechar(servidorBt); fechar(servidorTcp); fechar(cliente);
         cliente = null; saida = null;
         relogio.shutdownNow();
@@ -96,9 +114,9 @@ class Ligacao {
             servidorBt = s;
             new Thread(new Runnable() { @Override public void run() {
                 try {
-                    while (erros < 10) {
+                    while (!parada) {
                         BluetoothSocket c = s.accept();           // só aparelhos pareados
-                        atender(c, c.getInputStream(), c.getOutputStream());
+                        atender(c, c.getInputStream(), c.getOutputStream(), "Bluetooth", null);
                     }
                 } catch (IOException fim) { /* servidor fechado */ }
             } }).start();
@@ -111,43 +129,51 @@ class Ligacao {
             servidorTcp = s;
             new Thread(new Runnable() { @Override public void run() {
                 try {
-                    while (erros < 10) {                          // trava tentativas de adivinhar o código
+                    while (!parada) {
                         Socket c = s.accept();
-                        if (!c.getInetAddress().isSiteLocalAddress()) { c.close(); continue; }
-                        atender(c, c.getInputStream(), c.getOutputStream());
+                        if (!c.getInetAddress().isSiteLocalAddress() && !c.getInetAddress().isLoopbackAddress()) {
+                            c.close();
+                            continue;
+                        }
+                        atender(c, c.getInputStream(), c.getOutputStream(), "Wi-Fi", c.getInetAddress().getHostAddress());
                     }
-                    s.close();
                 } catch (IOException fim) { /* servidor fechado */ }
             } }).start();
         } catch (IOException ocupada) { /* segue só com Bluetooth */ }
     }
 
-    private void atender(final Closeable conexao, final InputStream entrada, final OutputStream retorno) {
+    private void atender(final Closeable conexao, final InputStream entrada, final OutputStream retorno,
+                         final String via, final String ip) {
         if (parada) { fechar(conexao); return; }
-        final boolean[] autorizado = { false };
-        // Bluetooth não tem tempo limite próprio: quem não se apresentar é desligado
-        relogio.schedule(new Runnable() { @Override public void run() {
-            if (!autorizado[0]) fechar(conexao);
-        } }, PRAZO_OLA, TimeUnit.SECONDS);
         new Thread(new Runnable() { @Override public void run() {
             try {
                 JSONObject ola = new JSONObject(linha(entrada));
-                if (!codigo.equals(ola.optString("codigo"))) {
-                    erros++;
-                    Thread.sleep(2000);
-                    return;
+                String chave = ola.getString("chave");
+                if (chave.length() < 16) return;
+                if (!autorizada(chave)) {
+                    if (pendenteChave != null) return;             // um pedido por vez
+                    pendenteNome = ola.optString("nome", "Carro");
+                    pendenteChave = chave;
+                    ouvinte.pediu(pendenteNome);
+                    for (int i = 0; i < 40 && !parada && chave.equals(pendenteChave); i++) {
+                        retorno.write("{\"tipo\":\"aguarde\"}\n".getBytes("UTF-8"));
+                        retorno.flush();
+                        Thread.sleep(3000);
+                    }
+                    if (chave.equals(pendenteChave)) pendenteChave = null;
+                    if (!autorizada(chave)) return;
                 }
                 synchronized (Ligacao.this) {
                     if (parada) return;
-                    autorizado[0] = true;
-                    erros = 0;
                     fechar(cliente);                              // uma central por vez
                     cliente = conexao;
                     ultimaLinha = System.currentTimeMillis();
                     saida = retorno;
                 }
                 mandar(new JSONObject().put("tipo", "ola").put("versao", VERSAO));
-                ouvinte.conectou();
+                ola.put("via", via);
+                if (ip != null) ola.put("ip", ip);                 // pela rede, vale o endereço de onde veio
+                ouvinte.conectou(ola);
                 while (true) {
                     String texto = linha(entrada);
                     ultimaLinha = System.currentTimeMillis();
@@ -166,6 +192,10 @@ class Ligacao {
                 if (eraAtual && !parada) ouvinte.caiu();
             }
         } }).start();
+    }
+
+    private boolean autorizada(String chave) {
+        return prefs.getStringSet("centrais", new HashSet<String>()).contains(chave);
     }
 
     private static String linha(InputStream in) throws IOException {

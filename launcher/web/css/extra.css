@@ -18,3 +18,7 @@
 #msg-icone[hidden]{display:none}
 #msg-icone svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.6}
 #msg-icone i{position:absolute;top:0;right:0;font-style:normal;font-size:13px;color:var(--cor)}
+#s-msg .par img.mee{display:block;width:190px;margin:8px auto 10px}
+#s-msg .par img.emblema{display:block;width:120px;margin:0 auto 14px}
+#s-msg .par p{color:#c9cbd0;font-size:15px}
+#s-msg .par small{display:block;margin:10px 0 0;font-size:12px}

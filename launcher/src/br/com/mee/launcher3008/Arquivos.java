@@ -31,7 +31,8 @@ import java.util.Locale;
  * mostrada na tela e envia ou baixa arquivos da pasta Download. Só liga quando a tela de arquivos pede.
  */
 final class Arquivos {
-    private static final int PORTA = 8390;
+    static final int PORTA = 8390;
+    private static boolean comCelular, naTela;
     private static ServerSocket servidor;
     private static String senha = "";
     private static int erros;
@@ -39,6 +40,18 @@ final class Arquivos {
 
     static File pasta() {
         return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+    }
+
+    static synchronized String senha() { return senha; }
+
+    static synchronized void manter(boolean sim) {
+        comCelular = sim;
+        if (!sim && !naTela) desligar();
+    }
+
+    static synchronized void tela(boolean aberta) {
+        naTela = aberta;
+        if (!aberta && !comCelular) desligar();
     }
 
     static synchronized void ligar(Context contexto) {
@@ -86,7 +99,7 @@ final class Arquivos {
         }
     }
 
-    private static String ip() {
+    static String ip() {
         try {
             String achado = null;
             for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {

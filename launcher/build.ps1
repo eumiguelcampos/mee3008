@@ -17,7 +17,7 @@ if ($ComPc) { Copy-Item "$raiz\privado\pc.txt" "$out\assets\pc.txt" }
 & "$bt\aapt2.exe" compile --dir "$raiz\res" -o "$out\res.zip"
 if ($LASTEXITCODE) { throw 'aapt2 compile falhou' }
 & "$bt\aapt2.exe" link "$out\res.zip" -o "$out\base.apk" -I $jar --manifest "$raiz\AndroidManifest.xml" `
-    -A "$out\assets" --min-sdk-version 24 --target-sdk-version 29 --version-code 17 --version-name 0.4.0
+    -A "$out\assets" --min-sdk-version 24 --target-sdk-version 29 --version-code 19 --version-name 0.6.0
 if ($LASTEXITCODE) { throw 'aapt2 falhou' }
 
 $fontes = Get-ChildItem "$raiz\src" -Recurse -Filter *.java | ForEach-Object FullName

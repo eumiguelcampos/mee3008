@@ -1,0 +1,20 @@
+#s-nav.ativa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; padding: 0; }
+#n-mapa { position: absolute !important; top: 0; right: 0; bottom: 0; left: 0; background: #17191d; }
+#n-busca { position: absolute; right: 14px; top: 12px; width: 420px; display: flex; }
+#n-busca[hidden] { display: none; }
+#n-destino { flex: 1; min-width: 0; height: 52px; padding: 0 14px; font-size: 19px; color: #fff; background: #101114ee; border: 1px solid #5a5d63; border-radius: 8px 0 0 8px; }
+#n-busca button, #n-parar, #n-centro { height: 52px; padding: 0 18px; font-size: 17px; color: #fff; background: #26282d; border: 1px solid #5a5d63; }
+#n-busca button { border-radius: 0 8px 8px 0; }
+#n-lista { position: absolute; right: 14px; top: 68px; width: 420px; max-height: 300px; overflow-y: auto; background: #101114f5; border-radius: 8px; }
+#n-lista[hidden], #n-manobra[hidden], #n-ficha[hidden], #n-centro[hidden] { display: none; }
+#n-lista button { display: block; width: 100%; min-height: 54px; padding: 8px 14px; text-align: left; font-size: 15px; color: #fff; background: none; border: 0; border-bottom: 1px solid #2c3037; }
+#n-manobra { position: absolute; left: 14px; top: 12px; width: 360px; display: flex; align-items: center; padding: 10px 14px; background: #101114ee; border-radius: 10px; }
+#n-manobra span { width: 62px; height: 62px; flex: none; color: #ff5a2a; margin-right: 12px; }
+#n-manobra svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#n-manobra b { display: block; font-size: 38px; font-weight: 300; } #n-manobra small { font-size: 15px; color: #c9cbd0; }
+#n-ficha { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; padding: 8px 10px 8px 16px; background: #101114ee; border-radius: 10px; }
+#n-ficha b { display: block; font-size: 30px; font-weight: 300; } #n-ficha small { font-size: 15px; color: #c9cbd0; }
+#n-parar { margin-left: 18px; border-radius: 8px; }
+#n-centro { position: absolute; right: 14px; bottom: 34px; border-radius: 8px; }
+#n-aviso { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 6px 14px; white-space: nowrap; background: #101114ee; border-radius: 6px; font-size: 15px; }
+#n-aviso:empty { display: none; }

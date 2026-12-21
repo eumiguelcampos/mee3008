@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mee 3008</title>
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/funcoes.css">
+<link rel="stylesheet" href="css/fotos.css">
+<link rel="stylesheet" href="css/velocimetro.css">
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/credito.css">
+<link rel="stylesheet" href="css/via.css">
+<link rel="stylesheet" href="css/categorias.css">
+<link rel="stylesheet" href="css/navegacao.css">
+<link rel="stylesheet" href="css/real.css">
+<link rel="stylesheet" href="css/extra.css">
+</head>
+<body class="app">
+
+<div id="palco">
+<div id="tela" data-acabamento="a" data-tema="noite">
+
+  <div id="abertura"><img src="fotos/emblema-3008.png" alt="3008"><p>Desenvolvido por mee Automation</p></div>
+
+  <header id="barra">
+    <span id="hora">--:--</span>
+    <span id="temp">--°C</span>
+    <span class="meio"></span>
+    <button class="engrenagem" data-ir="config" data-ico="cfg" aria-label="Configurações"></button>
+  </header>
+
+  <main>
+    <section id="s-inicio" class="secao ativa">
+      <div id="luzes-painel"></div>
+      <div id="mini" hidden><button data-ir="musica"><i class="capa"></i><span><b></b><small></small></span></button><button data-mus="play" aria-label="Tocar ou pausar"></button></div>
+      <img id="emblema" src="fotos/emblema-3008.png" alt="3008">
+      <div class="dado esq"><small>Trip A</small><b data-v="tripA">--</b><i>km</i></div>
+      <div class="dado dir"><small>Consumo médio</small><b data-v="consumo">--</b><i data-v="unid">km/l</i></div>
+    </section>
+
+    <section id="s-trip" class="secao">
+      <div class="trips">
+        <article class="painel">
+          <h2>TRIP A</h2>
+          <div class="grande"><b data-v="tripA">--</b><i>km</i></div>
+          <dl>
+            <div><dt>Consumo médio</dt><dd><span data-v="consumo">--</span> <i data-v="unid">km/l</i></dd></div>
+            <div><dt>Vel. média</dt><dd><span data-v="velA">--</span> <i>km/h</i></dd></div>
+          </dl>
+          <button class="zerar atualizar"><span>Atualizar</span></button>
+        </article>
+        <article class="painel">
+          <h2>TRIP B</h2>
+          <div class="grande"><b data-v="tripB">--</b><i>km</i></div>
+          <dl>
+            <div><dt>Consumo médio</dt><dd><span data-v="consumoB">--</span> <i data-v="unid">km/l</i></dd></div>
+            <div><dt>Vel. média</dt><dd><span data-v="velB">--</span> <i>km/h</i></dd></div>
+          </dl>
+          <button class="zerar atualizar"><span>Atualizar</span></button>
+        </article>
+      </div>
+      <div class="rodape">
+        <div><small>Autonomia</small><b data-v="autonomia">--</b><i>km</i></div>
+        <div><small>Total</small><b data-v="odometro">--</b><i>km</i></div>
+      </div>
+      <p id="trip-lida"></p>
+    </section>
+
+    <section id="s-carro" class="secao">
+      <div class="itens">
+        <div class="item" id="i-farol"><span data-ico="farol"></span><small>Faróis</small><b>--</b></div>
+        <div class="item" id="i-portas"><span data-ico="porta"></span><small>Portas</small><b>--</b></div>
+        <div class="item" id="i-temp"><span data-ico="motor"></span><small>Temp. externa</small><b>--</b></div>
+        <div class="item" id="i-vel"><span data-ico="seta"></span><small>Velocidade</small><b>--</b></div>
+      </div>
+      <p id="can-estado">Esperando os dados do carro</p>
+    </section>
+
+    <section id="s-musica" class="secao">
+      <div class="tocando" hidden>
+        <div class="capa grande-capa"></div>
+        <button id="m-fontes">Fontes</button>
+        <div class="info">
+          <small id="m-fonte"></small><h1 id="m-titulo"></h1><h3 id="m-artista"></h3>
+          <div class="progresso"><span id="m-pos"></span><div id="m-barra"><i></i></div><span id="m-dur"></span></div>
+          <div class="controles"><button data-mus="ant" data-ico="ant" aria-label="Anterior"></button><button data-mus="play" class="principal" aria-label="Tocar ou pausar"></button><button data-mus="prox" data-ico="prox" aria-label="Próxima"></button></div>
+        </div>
+      </div>
+      <div class="vazio">
+        <h2>NADA TOCANDO</h2>
+        <div>
+          <button data-pacote="com.spotify.music"><span data-ico="nota"></span>Spotify</button>
+          <button data-pacote="com.google.android.apps.youtube.music"><span data-ico="play"></span>YT Music</button>
+          <button data-pacote="com.nwd.radio"><span data-ico="radio"></span>Rádio</button>
+          <button data-pacote="com.nwd.bt.music"><span data-ico="bt"></span>Celular</button>
+        </div>
+        <button id="m-voltar" hidden>Voltar para a música</button>
+        <button id="m-permitir" hidden>Permitir ver o que está tocando</button>
+      </div>
+    </section>
+
+    <section id="s-nav" class="secao">
+      <div id="n-mapa"></div>
+      <form id="n-busca" autocomplete="off"><input id="n-destino" type="search" placeholder="Para onde?"><button type="submit">Buscar</button></form>
+      <div id="n-lista" hidden></div>
+      <div id="n-manobra" hidden><span></span><div><b></b><small></small></div></div>
+      <div id="n-ficha" hidden><div><b></b><small></small></div><button id="n-parar" type="button">Encerrar</button></div>
+      <button id="n-centro" type="button" hidden>Recentralizar</button>
+      <p id="n-aviso"></p>
+      <div id="n-espelho" hidden>
+        <img alt=""><b></b><h2></h2><small></small>
+        <div><button type="button" id="n-abrir-maps">Abrir o Google Maps</button><button type="button" id="n-permitir" hidden>Permitir a leitura</button></div>
+      </div>
+      <div id="n-modo"><button type="button" data-modo="mee">Mapa mee</button><button type="button" data-modo="maps">Ler o Maps</button></div>
+    </section>
+
+    <section id="s-fone" class="secao">
+      <div id="f-atual"><small></small><b></b><i></i></div>
+      <button id="f-abrir" data-pacote-fone="com.nwd.android.phone"><span data-ico="fone"></span>Abrir telefone</button>
+      <div id="f-recentes"></div>
+      <button id="f-guardar"></button>
+    </section>
+
+    <section id="s-apps" class="secao"></section>
+
+    <section id="s-config" class="secao">
+      <div class="config">
+        <label>Tema<span class="seg" data-op="tema"><button data-val="dia">Dia</button><button data-val="noite" class="on">Noite</button><button data-val="auto">Auto</button></span></label>
+        <label>Brilho<input type="range" id="brilho" min="55" max="120" value="100"></label>
+        <label>Margem da tela<input type="range" id="margem" min="0" max="90" step="5" value="0"></label>
+        <label>Consumo<span class="seg" data-op="unid"><button data-val="kml" class="on">km/l</button><button data-val="l100">l/100</button></span></label>
+        <label>Cor do destaque<span class="seg" data-op="cor"><button data-val="branco">Branco</button><button data-val="vermelho">Vermelho</button><button data-val="laranja">Laranja</button></span></label>
+        <label>Acabamento<span class="seg" data-op="acab"><button data-val="a" class="on">Instrumento</button><button data-val="b">Piano</button><button data-val="c">Alumínio</button></span></label>
+        <label>Atalhos da barra<span class="seg"><button data-dock>Escolher</button></span></label>
+        <div class="carro-cfg">
+          <label>Velocidade<span class="seg"><button data-fonte="gps">GPS</button><button data-fonte="rede">Rede do carro</button></span></label>
+          <label>Botão Home<span class="seg"><button data-home="1">mee 3008</button><button data-home="0">Original</button></span></label>
+          <label>Botão do computador<span class="seg"><button data-botao="1">Abre a trip</button><button data-botao="0">App original</button></span></label>
+          <label>Leitura da trip<span class="seg"><button data-ajuste="leitura">Desligada</button></span></label>
+          <label>Cobrir o app original<span class="seg"><button data-ajuste="sobrepor">Permitir</button></span></label>
+          <label>Música e Maps<span class="seg"><button data-ajuste="musica">Permitir</button></span></label>
+          <label>Tela inicial<span class="seg"><button data-ajuste="inicial">Escolher</button></span></label>
+          <label>Diagnóstico<span class="seg"><button data-diag-enviar>Enviar ao computador</button></span></label>
+          <label>Versão de teste<span class="seg"><button data-ajuste="atualizar">Atualizar pela rede</button></span></label>
+        </div>
+      </div>
+    </section>
+
+    <button id="chamando" hidden></button>
+    <div id="aviso"></div>
+    <div id="toast"></div>
+  </main>
+
+  <nav id="dock">
+    <button data-ir="apps"><span data-ico="apps"></span>Apps</button>
+    <button data-ir="nav"><span data-ico="seta"></span>Navegação</button>
+    <button data-ir="musica"><span data-ico="nota"></span>Música</button>
+    <button data-ir="trip"><span data-ico="trip"></span>Trip/Consumo</button>
+    <button data-ir="carro"><span data-ico="carro"></span>Carro</button>
+    <button data-ir="fone"><span data-ico="fone"></span>Telefone</button>
+  </nav>
+
+  <div id="baixando" hidden><div><b></b><span><i></i></span></div></div>
+</div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/velocimetro.js"></script>
+<script src="js/via.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/credito.js"></script>
+<script src="js/categorias.js"></script>
+<script src="js/navegacao.js"></script>
+<script src="js/carro.js"></script>
+<script src="js/extra.js"></script>
+</body>
+</html>

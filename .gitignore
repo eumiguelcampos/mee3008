@@ -1,0 +1,5 @@
+build/
+privado/
+*.apk
+*.jks
+*.log

@@ -1,0 +1,20 @@
+#s-arq.ativa,#s-msg.ativa{display:flex;gap:16px;padding:12px 46px;position:absolute;top:0;right:0;bottom:0;left:0;background:#0b0c0ee6;z-index:4}
+#s-arq .como,#s-msg .par{width:390px;flex:none;text-align:center}
+#s-arq h2{font-size:27px;font-weight:400;margin:6px 0 16px}
+#s-arq h2.senha{font-size:54px;letter-spacing:8px;color:var(--cor)}
+#s-arq p{margin:0;color:#c9cbd0}
+#s-arq .pasta,#s-msg ul{flex:1;min-width:0;overflow-y:auto;margin:0;padding:0}
+#s-arq ul,#s-msg ul{list-style:none;padding:0;margin:0}
+#s-arq li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #2a2c30}
+#s-arq li b{flex:1;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-msg li{padding:8px 2px;border-bottom:1px solid #2a2c30}
+#s-msg li p{margin:4px 0;font-size:19px}
+#s-msg li small,#s-arq small{color:#9a9da3;margin-left:6px}
+#s-msg li div{display:flex;gap:6px}
+#s-arq button,#s-msg button{border:1px solid #6b6e74;border-radius:9px;padding:9px 12px;font-size:15px;color:#fff;background:linear-gradient(#3a3c41,#17181b)}
+#s-msg input{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px;font-size:18px;border-radius:9px;border:1px solid #6b6e74;background:#111214;color:#fff}
+#s-msg form button{width:100%;margin-bottom:8px}
+#msg-icone{position:relative;margin-left:auto;margin-right:56px;width:40px;height:40px}
+#msg-icone[hidden]{display:none}
+#msg-icone svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.6}
+#msg-icone i{position:absolute;top:0;right:0;font-style:normal;font-size:13px;color:var(--cor)}

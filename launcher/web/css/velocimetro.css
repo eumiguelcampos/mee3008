@@ -1,0 +1,44 @@
+/* centro da tela: velocímetro no lugar do veículo, com troca por fusão */
+#velo{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;pointer-events:none;transition:opacity .5s;
+  background:radial-gradient(ellipse 62% 70% at 50% 58%,#1b1c20f2,#0b0c0ef7 70%,#08090af7)}
+#velo svg{position:absolute;stroke:none}
+#velo .vel{left:272px;top:30px;width:480px;height:372px}
+#velo .rpm{left:30px;top:216px;width:220px;height:200px}
+#velo path{fill:none}
+#velo .trilho{stroke:#6b6f77;stroke-width:2}
+#velo .vel .nivel{stroke:var(--cor);stroke-width:5;stroke-linecap:round}
+#velo .rpm .nivel{stroke:var(--cor);stroke-width:3}
+#velo .nivel{stroke-dasharray:100 101;stroke-dashoffset:100;transition:stroke-dashoffset .35s linear}
+#velo .ponta{fill:var(--cor);transition:opacity .2s}
+#velo .marca{stroke:#565a62;stroke-width:1}
+#velo .marca.grande{stroke:#d6d9de;stroke-width:2}
+#velo .marca.corte,#velo .faixa{stroke:#e0311c}
+#velo .faixa{stroke-width:6}
+#velo text{text-anchor:middle;fill:#fff}
+#velo .escala{font-size:16px;fill:#b9bdc4}
+#velo .numero{font-size:168px;font-weight:300;letter-spacing:-4px}
+#velo .unidade{font-size:24px;fill:#c9ccd2;letter-spacing:1px}
+#velo .legenda{font-size:13px;fill:#9a9ea6}
+#velo .valor{font-size:40px;font-weight:300}
+.centro-velo #velo{opacity:1}
+.centro-velo #fotos{opacity:0;pointer-events:none}
+/* ajustes em três colunas: tudo cabe sem rolar */
+.config{grid-template-columns:1fr 1fr 1fr}
+.config .seg button{font-size:14px}
+#d-vel{width:110px;vertical-align:middle}
+#d-vel-n{display:inline-block;min-width:62px;font-size:12px}
+.centro-velo #emblema{visibility:hidden}
+.centro-velo #mini{left:auto;right:46px}
+/* durante a chamada o painel ocupa a direita: o arco encolhe e chega para o lado */
+#velo .vel{transition:left .3s,width .3s,top .3s,height .3s}
+.em-chamada #velo .vel{left:262px;top:56px;width:430px;height:333px}
+/* "Nenhum": só o papel de parede; o carro aparece (de cima) enquanto houver porta, capô ou porta-malas aberto */
+.sem-carro:not(.aberto) #fotos{opacity:0}
+.sem-carro #fotos .frente{visibility:hidden}
+.config .centro{grid-column:span 2}
+/* as duas escolhas do Automático */
+.config .centro.automatico{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.config .centro.automatico[hidden]{display:none}
+.config .automatico .linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.config .automatico .linha .seg{flex:0 0 520px;margin:0}
+.config .automatico .linha .seg button{flex:1;white-space:nowrap}

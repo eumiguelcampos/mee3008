@@ -1,0 +1,26 @@
+#s-apps.ativa{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+#s-apps .paginas{display:flex;overflow:hidden;scrollbar-width:none;touch-action:none;cursor:grab;user-select:none}
+#s-apps .paginas::-webkit-scrollbar{display:none}
+#s-apps .pagina{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,200px);grid-template-rows:repeat(2,164px);gap:16px;justify-content:center}
+#s-apps .pagina button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:14px;border:1px solid #44474d;background:#1d1f23f2;color:#fff}
+#s-apps .pagina button:active{border-color:var(--cor)}
+#s-apps .pagina b{font-weight:400;font-size:18px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-apps svg,#escolher-app svg{width:56px;height:56px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#s-apps svg text,#escolher-app svg text{fill:#fff;stroke:none;font-size:11px;text-anchor:middle}
+#s-apps .pontos{display:flex;justify-content:center;gap:4px}
+#s-apps .pontos button{width:28px;height:20px;border:0;background:radial-gradient(circle,#777b82 0 4px,transparent 5px)}
+#s-apps .pontos button.on{background:radial-gradient(circle,var(--cor) 0 5px,transparent 6px)}
+#s-config .config .botoes-cfg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#s-config .botoes-cfg button{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:9px;border:1px solid #44474d;background:#17181bf2;text-align:left;font-size:15px}
+#s-config .botoes-cfg span{width:92px;color:#aaaeb5}
+#s-config .botoes-cfg b{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-config .botoes-cfg i{font-style:normal;font-size:13px;color:var(--cor)}
+#escolher-app{position:absolute;left:0;right:0;top:48px;bottom:16px;z-index:30;display:flex;flex-direction:column;gap:8px;padding:10px 46px;background:#0c0d0ffa}
+#escolher-app[hidden]{display:none}
+#escolher-app header{display:flex;justify-content:space-between;align-items:center}
+#escolher-app h2{margin:0;font-size:20px;font-weight:500}
+#escolher-app header button{height:42px;padding:0 20px;border-radius:8px;border:1px solid #5a5d63}
+#escolher-app .lista{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:92px;gap:8px}
+#escolher-app .lista button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid #44474d;background:#1d1f23;font-size:14px}
+#escolher-app .lista button.on{border-color:var(--cor);box-shadow:inset 0 -3px 0 var(--cor)}
+#escolher-app .lista svg{width:34px;height:34px}

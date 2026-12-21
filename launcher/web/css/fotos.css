@@ -1,0 +1,34 @@
+/* modo fotos: fundo fixo único + carro recortado */
+#tela.modo-fotos,#tela.modo-fotos[data-tema=dia]{background:#111113 var(--papel) 0 -51px/1024px auto no-repeat}
+#fotos{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;transition:opacity .5s}
+#fotos .vista{position:absolute;top:0;left:0;right:0;bottom:0;transition:opacity .18s}
+#fotos img{position:absolute;opacity:0;transition:opacity .12s}
+#fotos img.on{opacity:1}
+#fotos .frente [data-camada]{left:192px;top:34px;width:640px;height:410px;filter:drop-shadow(0 10px 9px #0009)}
+#fotos .frente .luz,#fotos .frente .facho{left:0;top:34px;width:858px;height:435px}
+#fotos .cima{opacity:0}
+#fotos .cima [data-camada]{left:324px;top:-4px;width:377px;height:462px}
+#fotos .cima .luz,#fotos .cima .facho{left:324px;top:-108px;width:377px;height:621px}
+#fotos.de-cima .cima{opacity:1}
+#fotos.de-cima .frente{opacity:0}
+/* setas e pisca-alerta piscam por código */
+#fotos [data-luz^="seta"].on,#fotos [data-luz^="retro"].on{animation:pisca .76s steps(1) infinite}
+/* a luz acompanha a peça que se moveu */
+#fotos [data-luz="retro-e"].porta-aberta{transform:translate(-10.6px,-12.4px)}
+#fotos [data-luz="retro-d"].porta-aberta{transform:translate(10.6px,-12.4px)}
+#fotos [data-luz="brake"].tampa-aberta{transform:translateY(61px)}
+/* na vista de cima o carro ocupa o meio de alto a baixo: o aviso vai para a direita */
+.vista-cima #aviso{left:auto;right:46px;bottom:auto;top:136px;transform:none}
+.vista-cima #provisorio{left:auto;right:240px;transform:none}
+.config .papeis{grid-column:1/-1}
+.papeis span{display:flex;gap:6px}
+.papeis button{flex:1;min-width:0;white-space:nowrap;padding:3px 3px 4px;border-radius:8px;border:1px solid #5a5d63;font-size:12px;color:#fff}
+.papeis img{display:block;width:100%;height:36px;object-fit:cover;border-radius:5px;margin-bottom:3px}
+.papeis button.on{border-color:var(--cor);box-shadow:inset 0 -3px 0 var(--cor),0 0 8px var(--cor2)}
+.modo-fotos .config{gap:8px 16px;padding-top:8px;padding-bottom:6px}
+.modo-fotos .dado,.modo-fotos #emblema,.modo-fotos #provisorio{text-shadow:0 1px 4px #000c}
+/* tamanho do carro medido na referência aprovada (~455 px de largura em 1024); a escala leva junto as camadas */
+#fotos .vista.frente{transform:scale(.736);transform-origin:512px 195px}
+#fotos .vista.cima{transform:scale(.8);transform-origin:512px 380px}
+/* com porta, capô ou porta-malas abertos o papel de parede sai: fundo infinito preto, em qualquer papel ou tema */
+#tela.modo-fotos.aberto,#tela.modo-fotos.aberto[data-tema=dia]{background:radial-gradient(ellipse 34% 12% at 50% 76%,#17181a,#000 100%),#000}
